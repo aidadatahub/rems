@@ -266,8 +266,15 @@
   (btu/scroll-and-click {:fn/text "Manage categories"})
   (is (btu/eventually-visible? :categories)))
 
+(defn language-label [language]
+  (case language
+    :en "English"
+    :fi "Suomi"
+    :sv "Svenska"))
+
 (defn change-language [language]
-  (btu/scroll-and-click [{:css ".language-switcher"} {:fn/text (.toUpperCase (name language))}])
+  (btu/scroll-and-click [{:css ".language-switcher"}
+                         {:fn/text (language-label language)}])
   ;; wait for the new language to take effect
   (btu/wait-predicate #(= (btu/value-of [{:css ".footer-text"}])
                           (with-language language
@@ -2893,14 +2900,23 @@
       (is (btu/eventually-visible? {:fn/text "test-update-catalogue-item 1 EN"}))
       (is (btu/eventually-visible? {:fn/text "test-update-catalogue-item 2 EN"}))
       (is (btu/eventually-visible? {:fn/text "test-update-catalogue-item 3 EN"}))
-      (is (btu/eventually-disabled? {:tag :button :fn/text "Update catalogue item"})))
+      (is (btu/eventually-disabled? {:tag :button :id "update-catalogue-item"})))
+
+    (testing "update button reflects number of selected items"
+      (btu/scroll-and-click {:fn/text "test-update-catalogue-item 1 EN"})
+      (is (btu/eventually-visible? {:tag :button :id "update-catalogue-item" :fn/text "Update catalogue items (1 selected)"}))
+      (btu/scroll-and-click {:fn/text "test-update-catalogue-item 2 EN"})
+      (is (btu/eventually-enabled? {:tag :button :id "update-catalogue-item" :fn/text "Update catalogue items (2 selected)"}))
+      (btu/scroll-and-click {:fn/text "test-update-catalogue-item 1 EN"})
+      (btu/scroll-and-click {:fn/text "test-update-catalogue-item 2 EN"})
+      (is (btu/eventually-visible? {:tag :button :id "update-catalogue-item" :fn/text "Update catalogue items (0 selected)"})))
 
     (testing "select to go to update"
       (btu/scroll-and-click {:fn/text "test-update-catalogue-item 1 EN"})
       (btu/scroll-and-click {:fn/text "test-update-catalogue-item 2 EN"})
       (btu/scroll-and-click {:fn/text "test-update-catalogue-item 3 EN"})
-      (is (btu/eventually-enabled? {:tag :button :fn/text "Update catalogue item"}))
-      (btu/scroll-and-click {:tag :button :fn/text "Update catalogue item"})
+      (is (btu/eventually-enabled? {:tag :button :id "update-catalogue-item"}))
+      (btu/scroll-and-click {:tag :button :id "update-catalogue-item"})
       (wait-page-title "Update catalogue item – REMS"))
 
     (testing "initial state"
@@ -2988,12 +3004,12 @@
                (every? #(= "View" (get % "commands"))))))
 
     (testing "update is disabled when not owner of selected items"
-      (is (btu/eventually-disabled? {:tag :button :fn/text "Update catalogue item"}))
+      (is (btu/eventually-disabled? {:tag :button :id "update-catalogue-item"}))
       (btu/scroll-and-click {:fn/text "test-update-catalogue-item 4 EN"})
       (btu/scroll-and-click {:fn/text "test-update-catalogue-item 1 EN"})
-      (is (btu/eventually-disabled? {:tag :button :fn/text "Update catalogue item"}))
+      (is (btu/eventually-disabled? {:tag :button :id "update-catalogue-item"}))
       (btu/scroll-and-click {:fn/text "test-update-catalogue-item 1 EN"})
-      (btu/wait-enabled {:tag :button :fn/text "Update catalogue item"})
+      (btu/wait-enabled {:tag :button :id "update-catalogue-item"})
 
       (testing "update remains disabled when selecting all items with toggle-all"
         (btu/scroll-and-click {:id ":rems.administration.catalogue-items/catalogue-selection-toggle-all"})
@@ -3002,7 +3018,7 @@
         (btu/scroll-and-click {:id ":rems.administration.catalogue-items/catalogue-selection-toggle-all"})
         (btu/wait-page-loaded)
         (is (not-empty (slurp-tds [:catalogue {:css "tr:has(td.selection *[aria-checked=true])"}])))
-        (is (btu/eventually-disabled? {:tag :button :fn/text "Update catalogue item"})))
+        (is (btu/eventually-disabled? {:tag :button :id "update-catalogue-item"})))
 
       (testing "update is enabled when selecting all items under the user's organization with toggle-all"
         (btu/scroll-and-click {:id ":rems.administration.catalogue-items/catalogue-selection-toggle-all"})
@@ -3012,7 +3028,7 @@
         (is (= ["test-update-catalogue-item 4 EN"]
                (mapv #(get % "name")
                      (slurp-tds [:catalogue {:css "tr:has(td.selection *[aria-checked=true])"}]))))
-        (is (btu/eventually-enabled? {:tag :button :fn/text "Update catalogue item"}))))
+        (is (btu/eventually-enabled? {:tag :button :id "update-catalogue-item"}))))
 
     (testing "edit buttons are not visible"
       (btu/scroll-and-click {:fn/text "Own organization only"})
@@ -3096,6 +3112,11 @@
 
       (testing "add and remove a field"
         (add-form-field! {:expected-field-index 0})
+        (testing "add field title with line breaks"
+          (fill-localized-title! "This\nfield\n\nhas\nline breaks (%s)")
+          (is (= "This\nfield\n\nhas\nline breaks (EN)"
+                 (btu/get-element-text [(field-preview) {:class :application-field-label}])))
+          (is (= 4 (count (btu/query-all [(field-preview) {:class :application-field-label} {:tag :br}])))))
         (btu/scroll-and-click [(field-editor) {:css ".form-field-controls .remove"}])
         (btu/wait-has-alert)
         (btu/accept-alert)
@@ -4128,7 +4149,7 @@
     (btu/wait-invisible :small-navbar) ; menu should be hidden
     (wait-page-title "Applications – REMS")
     (btu/scroll-and-click {:css ".navbar-toggler"})
-    (btu/scroll-and-click [:small-navbar {:tag :button :fn/text "FI"}])
+    (btu/scroll-and-click [:small-navbar {:tag :button :fn/text "Suomi"}])
     (btu/wait-invisible :small-navbar) ; menu should be hidden
     (wait-page-title "Hakemukset – REMS")
     (rems.db.user-settings/delete-user-settings! "alice"))) ; clear language settings

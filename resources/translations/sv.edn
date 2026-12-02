@@ -172,6 +172,9 @@
                    :type "Typ"
                    :unarchive "Avarkivera"
                    :update-catalogue-item "Uppdatera katalogposten"
+                   :update-catalogue-item-singular "Uppdatera katalogposter (1 vald)"
+                   ;; %1 - number
+                   :update-catalogue-item-plural "Uppdatera katalogposter (%1 valda)"
                    :user "Användare"
                    :userid "Användarnamn"
                    :user-role "Användarensroll"
@@ -581,7 +584,10 @@
                :administration "Administration"
                :applications "Ansökningar"
                :catalogue "Katalog"
-               :change-language "Byt språk till %1"
+               :change-language {:fi "Vaihda kieleksi suomi"
+                                 :en "Change language to English"
+                                 :sv "Byt språk till svenska"}
+               :language-names {:en "English" :fi "Suomi" :sv "Svenska"}
                :home "Ingångssida"
                :logout "Logga ut"
                :navigation "Navigering"

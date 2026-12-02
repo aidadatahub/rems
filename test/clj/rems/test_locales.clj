@@ -49,10 +49,22 @@
          (map read-string)
          set)))
 
+(defn dynamic-translation-keys
+  "Those translation keys that are concatenated and therefore don't get picked
+   up by `translation-keywords-in-use`"
+  [translation-keys]
+  (into #{}
+        (for [lang translation-keys
+              key [(keyword "t.navigation.change-language" (name lang))
+                   (keyword "t.navigation.language-names" (name lang))]]
+          key)))
+
 (deftest test-translation-keywords-in-use
-  (let [keys-in-source (set (translation-keywords-in-use))]
+  (let [translation-keys [:fi :sv :en]
+        keys-in-source (set/union (translation-keywords-in-use)
+                                  (dynamic-translation-keys translation-keys))]
     (assert (seq keys-in-source))
-    (doseq [lang [:en :fi :sv]]
+    (doseq [lang translation-keys]
       (testing lang
         (let [dictionary (-> (locales/load-translations {:languages [lang]
                                                          :translations-directory "translations/"})

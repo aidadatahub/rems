@@ -176,6 +176,9 @@
                    :type "Type"
                    :unarchive "Unarchive"
                    :update-catalogue-item "Update catalogue item"
+                   :update-catalogue-item-singular "Update catalogue items (1 selected)"
+                   ;; %1 - number
+                   :update-catalogue-item-plural "Update catalogue items (%1 selected)"
                    :user "User"
                    :userid "User id"
                    :user-role "User role"
@@ -683,8 +686,10 @@
                :administration "Administration"
                :applications "Applications"
                :catalogue "Catalogue"
-               ;; %1 - name of language
-               :change-language "Change language to %1"
+               :change-language {:fi "Vaihda kieleksi suomi"
+                                 :en "Change language to English"
+                                 :sv "Byt språk till svenska"}
+               :language-names {:en "English" :fi "Suomi" :sv "Svenska"}
                :home "Home"
                :logout "Sign out"
                :navigation "Navigation"
